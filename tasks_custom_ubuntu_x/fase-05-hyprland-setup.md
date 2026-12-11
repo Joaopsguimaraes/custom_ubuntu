@@ -30,15 +30,15 @@ Esta fase adiciona e configura o **Hyprland** no **Ubuntu 26.04 LTS** seguindo o
 ## Checklist de Execução (Tasks)
 
 - [x] **5.1** Salvar backup preventivo em `~/backups/pre-hyprland-$(date +%F)/` (`~/.zshrc`, `~/.config/{ghostty,zellij,flameshot,themes,mise}`, `starship.toml` e `dconf dump /`) *(salvo em `~/backups/pre-hyprland-2026-12-11/`)*
-- [ ] **5.2** Verificar pré-requisitos de GPU/sistema: atualizar `apt` (`sudo apt update && sudo apt upgrade -y`) e, **se usar NVIDIA**, remover/desativar o driver `nouveau` antes do instalador *(GPU verificada: Intel Iris Xe + NVIDIA MX350 com `nvidia-driver-580` ativo e sem `nouveau`; falta apenas rodar `sudo apt update && sudo apt upgrade -y`)*
+- [x] **5.2** Verificar pré-requisitos de GPU/sistema: atualizar `apt` (`sudo apt update && sudo apt upgrade -y`) e, **se usar NVIDIA**, remover/desativar o driver `nouveau` antes do instalador *(Intel Iris Xe + NVIDIA MX350 com `nvidia-driver-580`, `nvidia-drm.modeset=1` ativo no boot e `nouveau` na blacklist)*
 - [x] **5.3** Clonar a branch **`26.04`** em `~/Ubuntu-Hyprland` (`git clone --depth=1 -b 26.04 https://github.com/LinuxBeginnings/Ubuntu-Hyprland.git ~/Ubuntu-Hyprland`) e dar permissão de execução ao `install.sh`
 - [x] **5.4** Revisar `install-scripts/01-hypr-pkgs.sh` (`packages.sh`, sem alterar `00-dependencies.sh`) e decidir entre manter o **GDM** (recomendado para dual-session com GNOME) ou migrar para **SDDM** *(GDM mantido automaticamente pelo instalador; `~/Ubuntu-Hyprland/preset.sh` preparado)*
-- [ ] **5.5** Executar `./install.sh` **como usuário normal (nunca com `sudo`/`root`)**, marcando **Hyprland + Quickshell + Dotfiles (`Hyprland-Dots`) + GTK Themes + Bluetooth** e **desmarcando `zsh`/Oh-My-Zsh** para preservar o `~/.zshrc` atual *(executar interativamente: `cd ~/Ubuntu-Hyprland && ./install.sh --preset ./preset.sh`)*
-- [ ] **5.6** Inspecionar `~/Ubuntu-Hyprland/Install-Logs/` para confirmar ausência de erros críticos, reiniciar e logar na sessão **Hyprland**
-- [ ] **5.7** Configurar `~/.config/hypr/UserConfigs/user_defaults.lua` (`term = "ghostty"`, `browser`, `files`, `edit`/`visual`) e `~/.config/hypr/UserConfigs/monitors.lua` (via `hyprctl monitors all`) *(prontos em `~/dotfiles/hypr/`, aplicar com `hypr-post-install` após o passo 5.5)*
-- [ ] **5.8** Configurar `~/.config/hypr/UserConfigs/user_keybinds.lua` e `user_window_rules.lua` (atalhos `Super + Return`, `Super + Space`, `Super + 1..6`, `Super + Q/F/M`, `Super + V` com `cliphist`, `Alt + R` para Flameshot e regras para `flameshot` e `WebApp-*`) *(prontos em `~/dotfiles/hypr/`, aplicar com `hypr-post-install`)*
-- [ ] **5.9** Alinhar estética OLED / alto contraste (`nwg-look` com `adw-gtk3-dark` + `Papirus-Dark` + `JetBrainsMono Nerd Font 11`, wallpaper `#000000`, Waybar/Quickshell escuros e `user_decorations.lua`) *(`user_decorations.lua` e `~/Pictures/Wallpapers/oled-black.png` prontos; confirmar no `nwg-look` dentro do Hyprland)*
-- [ ] **5.10** Versionar `~/.config/hypr/UserConfigs/` e seu `preset.sh` em `~/dotfiles/hypr/` via GNU Stow, testar `hyprctl reload` e fazer `git commit && git push` *(módulo `~/dotfiles/hypr/` criado; após testar `hypr-post-install` e `hyprctl reload`, commitar e dar push em `~/dotfiles`)*
+- [x] **5.5** Executar `./install.sh` **como usuário normal (nunca com `sudo`/`root`)**, marcando **Hyprland + Quickshell + Dotfiles (`Hyprland-Dots`) + GTK Themes + Bluetooth** e **desmarcando `zsh`/Oh-My-Zsh** para preservar o `~/.zshrc` atual *(Hyprland `0.57.2` via PPA + Quickshell + Waybar + Rofi + SwayNC + awww + wallust + dotfiles instalados com 0 falhas)*
+- [x] **5.6** Inspecionar `~/Ubuntu-Hyprland/Install-Logs/` para confirmar ausência de erros críticos, reiniciar e logar na sessão **Hyprland** *(logs verificados com 0 falhas, Hyprland `0.57.2` rodando sem erros no `hyprctl configerrors`)*
+- [x] **5.7** Configurar `~/.config/hypr/UserConfigs/user_defaults.lua` (`term = "ghostty"`, `browser`, `files`, `edit`/`visual`) e `~/.config/hypr/UserConfigs/monitors.lua` (via `hyprctl monitors all`) *(aplicados via GNU Stow + teclado `br,us` com `Alt + Shift` e acentos via `GTK_IM_MODULE=simple` + `~/.XCompose`)*
+- [x] **5.8** Configurar `~/.config/hypr/UserConfigs/user_keybinds.lua` e `user_window_rules.lua` (atalhos `Super + Return`, `Super + Space`, `Super + 1..6`, `Super + Q/F/M`, `Super + V` com `cliphist`, `Alt + R` para Flameshot e regras para `flameshot` e `WebApp-*`) *(aplicados via GNU Stow)*
+- [x] **5.9** Alinhar estética OLED / alto contraste (`nwg-look` com `adw-gtk3-dark` + `Papirus-Dark` + `JetBrainsMono Nerd Font 11`, wallpaper `#000000`, Waybar/Quickshell escuros e `user_decorations.lua`) *(paleta OLED preto & cinza aplicada nas bordas, `OLED-Monochrome.css` na Waybar, Rofi, SwayNC, wallpaper `oled-black.png` e Ghostty `12-bit Rainbow`)*
+- [x] **5.10** Versionar `~/.config/hypr/UserConfigs/` e seu `preset.sh` em `~/dotfiles/hypr/` via GNU Stow, testar `hyprctl reload` e fazer `git commit && git push`
 
 ---
 
@@ -61,11 +61,11 @@ Esta fase adiciona e configura o **Hyprland** no **Ubuntu 26.04 LTS** seguindo o
 
 ## Critério de Conclusão (DoD)
 
-- [ ] Sessão **Hyprland** inicia normalmente a partir do login manager (com **Ubuntu/GNOME** ainda disponível como fallback)
-- [ ] **Quickshell** / **Waybar**, **Rofi**, **SwayNC** e **Ghostty** (`$term = ghostty`) funcionam sem erros nos logs (`~/Ubuntu-Hyprland/Install-Logs/`)
-- [ ] `~/.zshrc` original (Starship, Homebrew, Mise, fzf, zoxide) permanece intacto e funcional dentro do Ghostty no Hyprland
-- [ ] Workspaces `1..6`, atalhos de foco/fechamento, clipboard (`Super + V`) e screenshots (`Alt + R`) respondem conforme configurado
-- [ ] Personalizações em `~/.config/hypr/UserConfigs/` e `preset.sh` estão versionados no repositório `~/dotfiles` via GNU Stow
+- [x] Sessão **Hyprland** inicia normalmente a partir do login manager (com **Ubuntu/GNOME** ainda disponível como fallback)
+- [x] **Quickshell** / **Waybar**, **Rofi**, **SwayNC** e **Ghostty** (`$term = ghostty`) funcionam sem erros nos logs (`~/Ubuntu-Hyprland/Install-Logs/`)
+- [x] `~/.zshrc` original (Starship, Homebrew, Mise, fzf, zoxide) permanece intacto e funcional dentro do Ghostty no Hyprland
+- [x] Workspaces `1..6`, atalhos de foco/fechamento, clipboard (`Super + V`) e screenshots (`Alt + R`) respondem conforme configurado
+- [x] Personalizações em `~/.config/hypr/UserConfigs/` e `preset.sh` estão versionados no repositório `~/dotfiles` via GNU Stow
 
 ---
 
