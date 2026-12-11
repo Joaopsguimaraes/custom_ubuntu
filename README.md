@@ -14,12 +14,12 @@ Configuração validada e aplicada no ambiente local:
 | **Desktop Environment** | GNOME Shell 50.1 |
 | **Servidor Gráfico** | Wayland puro (alternativas Wayland-nativas como `wl-clipboard`) |
 | **Shell & Prompt** | Zsh (`/usr/bin/zsh`) + **Starship** + `zsh-autosuggestions` + `zsh-syntax-highlighting` |
-| **Terminal & Multiplexador** | **Ghostty** + **Zellij** (layout `dev` + `wl-copy`) |
+| **Terminal & Multiplexador** | **Ghostty** (`theme = 12-bit Rainbow`, OLED alto contraste) + **Zellij** (layout `dev` + `wl-copy`) |
 | **CLIs Modernas (Homebrew)** | `eza`, `bat`, `ripgrep`, `fd`, `fzf`, `zoxide`, `btop`, `lazygit`, `lazydocker`, `yazi`, `jq`, `gh`, `uv`, `stow` |
-| **Runtimes & Editores** | **Mise** (`node`, `python`, `go`, `bun`), **Neovim + AstroNvim**, **VS Code**, **Cursor**, **Docker** |
+| **Runtimes & Editores** | **Mise** (`node`, `python`, `go`, `bun`), **Neovim + AstroNvim**, **VS Code** & **Cursor** (`Hohen-End` OLED), **Docker** |
 | **AI Coding Agents CLI** | `claude` (Claude Code), `agy` (Antigravity CLI), `codex` |
 | **GNOME Tiling & UI** | **Tiling Shell**, **Space Bar**, **Just Perfection**, **Blur my Shell**, **User Themes** (`custom-bar` `#000000`), **GPaste**, **Ulauncher v6** |
-| **Temas & Dotfiles** | `theme-switch` / `theme-pick` (`tokyo-night`, `catppuccin-mocha`) versionados com **GNU Stow** em `Joaopsguimaraes/dotfiles` (privado) |
+| **Temas & Dotfiles** | Foco **OLED / prevenção de burn-in** (`12-bit Rainbow` no Ghostty, `Hohen-End` no VS Code/Cursor, Top Bar `#000000`); presets `oled-dark`, `tokyo-night` e `catppuccin-mocha` via `theme-switch` + **GNU Stow** em `Joaopsguimaraes/dotfiles` (privado) |
 
 > **Nota sobre Wayland no Ubuntu 26.04 / GNOME 50:** Ferramentas legadas dependentes de X11 (como `xclip`, `xdotool`, `wmctrl` ou `rofi` clássico X11) devem ser evitadas. Toda a documentação abaixo prioriza alternativas **Wayland-nativas**.
 
@@ -122,15 +122,20 @@ gsettings set org.gnome.desktop.interface monospace-font-name 'JetBrainsMono Ner
 gsettings set org.gnome.shell.extensions.user-theme name 'custom-bar'
 ```
 
-### 7. Restaurar extensões de Editores e aplicar Tema *(Opcional)*
+### 7. Restaurar extensões de Editores e aplicar Tema OLED *(Opcional)*
 
 ```bash
-# VS Code e Cursor (após instalar os editores)
+# VS Code (inclui lucassiqueira.hohen-end-dark-theme via Marketplace)
 xargs -n 1 code --install-extension < ~/dotfiles/packages/vscode-extensions.txt
-xargs -n 1 cursor --install-extension < ~/dotfiles/packages/cursor-extensions.txt
 
-# Aplicar tema unificado (ex: tokyo-night ou catppuccin-mocha)
-theme-switch tokyo-night
+# Cursor (instala extensões do Open VSX + pacote .vsix local do Hohen-End)
+grep -v '^lucassiqueira\.hohen-end-dark-theme$' ~/dotfiles/packages/cursor-extensions.txt \
+  | xargs -n 1 cursor --install-extension
+cursor --install-extension ~/dotfiles/packages/vsix/lucassiqueira.hohen-end-dark-theme-1.1.2.vsix
+
+# Aplicar tema OLED de alto contraste (Hohen-End no VS Code/Cursor + Top Bar #000000 + wallpaper #000000)
+# Obs.: o Ghostty já aplica `theme = 12-bit Rainbow` diretamente em ~/.config/ghostty/config
+theme-switch oled-dark
 ```
 
 *(Reinicie a sessão gráfica — logout/login — para que o GNOME Shell carregue todas as extensões, fontes e atalhos restaurados.)*
@@ -149,7 +154,7 @@ Siga os arquivos na ordem abaixo para construir o ambiente de forma incremental 
    * Launchers rápidos (*Ulauncher*, *Albert*, *Vicinae*) e atalhos `gsettings` *keyboard-first*.
 2. **[02-appearance-theming.md](./02-appearance-theming.md)**
    * Nerd Fonts (*JetBrainsMono* / *CaskaydiaMono*).
-   * Paletas unificadas (*Catppuccin*, *Tokyo Night*, *Kanagawa*, *Gruvbox*, *Rose Pine*).
+   * Paletas unificadas com foco **OLED / alto contraste** (`12-bit Rainbow` no Ghostty, `Hohen-End` no VS Code/Cursor) e alternativas (*Catppuccin*, *Tokyo Night*, *Kanagawa*, *Gruvbox*, *Rose Pine*).
    * Temas GTK4/GTK3/libadwaita e script `theme-switch` para trocar todo o visual do sistema de uma vez.
 3. **[03-terminal-shell-cli.md](./03-terminal-shell-cli.md)**
    * Configuração do **Ghostty** (já instalado na máquina), **Zellij** e **Zsh + Starship**.

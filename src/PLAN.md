@@ -24,7 +24,7 @@ Este é o **plano central de execução** do repositório `custom_ubuntu`, divid
 ### O que será configurado
 1. **Homebrew no Linux (`brew`):** Instalado isoladamente em `/home/linuxbrew/.linuxbrew` para fornecer CLIs modernos sempre atualizados sem conflitar com o `apt`.
 2. **Nerd Font (`JetBrainsMono Nerd Font`):** Instalada em `~/.local/share/fonts` para renderizar ícones, ligaduras e glifos corretamente em todo o terminal e prompt.
-3. **Ghostty (`~/.config/ghostty/config`):** Já instalado na máquina; será configurado com Nerd Font, tema escuro consistente (ex: `TokyoNight`), padding limpo, opacidade/blur suaves e `window-decoration = false`.
+3. **Ghostty (`~/.config/ghostty/config`):** Já instalado na máquina; configurado com Nerd Font, tema OLED de alto contraste (`12-bit Rainbow`), padding limpo, opacidade/blur suaves, `window-decoration = false` e abertura direta no Zellij.
 4. **Zsh + Plugins Leves + Starship (`~/.zshrc` e `~/.config/starship.toml`):**
    * `zsh-autosuggestions` e `zsh-syntax-highlighting` via `apt`.
    * Prompt `starship` configurado com preset minimalista/Nerd Font.
@@ -106,7 +106,7 @@ Este é o **plano central de execução** do repositório `custom_ubuntu`, divid
    * `color-scheme 'prefer-dark'`, `accent-color` nativo do GNOME 50, tema GTK3 `adw-gtk3-dark`, ícones `Papirus-Dark` e renderização otimizada da fonte `JetBrainsMono Nerd Font`.
    * Extensão oficial **User Themes** (`gnome-shell-extensions`) carregando o tema mínimo `~/.local/share/themes/custom-bar/gnome-shell/gnome-shell.css` (herdando o `Yaru-dark` e sobrescrevendo `#panel` e `#panel:overview` para **preto absoluto `#000000`** ou qualquer cor hexadecimal por tema).
 2. **Biblioteca de Temas (`~/.config/themes/`):**
-   * Criação de pelo menos 2 paletas completas (ex: `tokyo-night` e `catppuccin-mocha`), cada uma contendo `ghostty.conf`, `zellij.kdl`, `btop.theme`, `astroui-theme.txt`, `gnome-shell-panel.css`, `vscode-theme.txt`, `gnome-accent.txt` e `wallpaper.jpg`.
+   * Criação de paletas completas incluindo **`oled-dark`** (padrão para telas OLED: `12-bit Rainbow` no Ghostty, `Hohen-End` no VS Code/Cursor, Top Bar e wallpaper em `#000000`), além de `tokyo-night` e `catppuccin-mocha`, cada uma contendo `ghostty.conf`, `zellij.kdl`, `btop.theme`, `astroui-theme.txt`, `gnome-shell-panel.css`, `vscode-theme.txt`, `gnome-accent.txt` e `wallpaper.svg`.
    * Symlink `~/.config/themes/current` apontando para o tema ativo.
 3. **Script `~/.local/bin/theme-switch` (+ função `theme-pick` com `fzf`):**
    * Troca simultaneamente o symlink do tema, wallpaper do GNOME, accent color, cor custom da Top Bar (recarregando `user-theme` instantaneamente no Wayland), Ghostty e tema do VS Code/Cursor.

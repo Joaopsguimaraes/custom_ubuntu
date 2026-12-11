@@ -18,7 +18,7 @@ Esta última fase fecha o ciclo do "Omarchy pessoal no Ubuntu": unifica a estét
 | :--- | :--- | :--- |
 | **Aparência Base GNOME 50** | `gsettings` + `apt` | `prefer-dark`, `accent-color` nativo, `adw-gtk3-dark`, ícones `Papirus-Dark` e renderização de fontes |
 | **Top Bar Custom (`User Themes`)** | `~/.local/share/themes/custom-bar/gnome-shell/gnome-shell.css` | Sobrescreve o `#131313` padrão do Yaru para **preto absoluto `#000000`** (ou cor por tema via `gnome-shell-panel.css`) |
-| **Biblioteca de Temas** | `~/.config/themes/<tema>/` + symlink `current` | Armazena paletas completas (*Tokyo Night*, *Catppuccin Mocha*, etc.) com seus wallpapers |
+| **Biblioteca de Temas** | `~/.config/themes/<tema>/` + symlink `current` | Armazena paletas completas (**`oled-dark`** com `12-bit Rainbow` + `Hohen-End`, além de *Tokyo Night* e *Catppuccin Mocha*) com seus wallpapers |
 | **Script `theme-switch`** | `~/.local/bin/theme-switch` + função `theme-pick` | Alterna wallpaper, accent color do GNOME, cor da Top Bar, Ghostty, VS Code e Cursor de uma única vez |
 | **Dotfiles (Stow ou Chezmoi)** | `~/dotfiles/` (repositório Git) | Mantém `~/.zshrc`, `~/.config/*` e scripts sincronizados e portáveis |
 | **Manifestos & Dumps** | `~/dotfiles/packages/` e `~/dotfiles/gnome/` | `Brewfile`, listas de extensões (GNOME/Code/Cursor), `mise-global.toml` e dumps `dconf` |
@@ -30,7 +30,7 @@ Esta última fase fecha o ciclo do "Omarchy pessoal no Ubuntu": unifica a estét
 - [x] **4.1** Configurar modo escuro, fonte monospace (`JetBrainsMono Nerd Font 11`), `accent-color` nativo do GNOME 50, tema `adw-gtk3-dark` e ícones `Papirus-Dark`
 - [x] **4.2** Instalar `gnome-shell-extensions`, habilitar **User Themes**, criar `~/.local/share/themes/custom-bar/gnome-shell/gnome-shell.css` (preto absoluto `#000000 !important` herdando `Yaru-dark`) e aplicar via `gsettings set org.gnome.shell.extensions.user-theme name 'custom-bar'`
 - [x] **4.3** Organizar wallpapers minimalistas por paleta em `~/Pictures/Wallpapers/`
-- [x] **4.4** Criar estrutura `~/.config/themes/` com pelo menos **2 temas completos** (ex: `tokyo-night` e `catppuccin-mocha`, incluindo `gnome-shell-panel.css`)
+- [x] **4.4** Criar estrutura `~/.config/themes/` com paletas completas (`oled-dark` para monitores OLED com `12-bit Rainbow` + `Hohen-End`, além de `tokyo-night` e `catppuccin-mocha`, incluindo `gnome-shell-panel.css`)
 - [x] **4.5** Criar e tornar executável o script `~/.local/bin/theme-switch` (com reload automático do `user-theme` no Wayland) e adicionar `theme-pick()` com `fzf` no `~/.zshrc`
 - [x] **4.6** Apontar `~/.config/ghostty/config` para `config-file = ?~/.config/themes/current/ghostty.conf` e testar troca de tema em tempo real
 - [x] **4.7** Escolher e instalar **GNU Stow** (`sudo apt install -y stow`) ou **Chezmoi** (`brew install chezmoi`) *(GNU Stow instalado via Homebrew)*
@@ -44,7 +44,7 @@ Esta última fase fecha o ciclo do "Omarchy pessoal no Ubuntu": unifica a estét
 
 | Comando | O que faz |
 | :--- | :--- |
-| `theme-switch tokyo-night` | Aplica wallpaper, accent do GNOME, cor da Top Bar, tema do Ghostty, VS Code e Cursor simultaneamente |
+| `theme-switch oled-dark` | Aplica wallpaper `#000000`, Top Bar `#000000`, `Hohen-End` no VS Code/Cursor e `12-bit Rainbow` no Ghostty (ideal para telas OLED) |
 | `theme-pick` | Abre seletor interativo via `fzf` para escolher o tema |
 | `gsettings set org.gnome.shell.extensions.user-theme name '' && gsettings set org.gnome.shell.extensions.user-theme name 'custom-bar'` | Recarrega imediatamente o CSS da Top Bar no Wayland após editar `#000000` ou cores custom |
 | `Ctrl + Shift + R` *(no Ghostty)* | Recarrega imediatamente as novas cores após rodar `theme-switch` |

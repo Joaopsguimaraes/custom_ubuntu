@@ -46,12 +46,18 @@ gsettings set org.gnome.desktop.interface font-hinting 'slight'
 
 ---
 
-## 2. Paletas de Cores Consistentes
+## 2. Paletas de Cores Consistentes (Foco OLED — Alto Contraste & Preto Absoluto)
 
-Escolha **2 ou 3 paletas oficiais** que existem nativamente em praticamente todos os apps (Ghostty, Neovim, VS Code, Cursor, btop, Zellij, GTK):
+> **Nota para Monitores OLED (Prevenção de Burn-in):** Em telas OLED, pixels em **preto absoluto (`#000000`)** ficam fisicamente desligados, reduzindo drasticamente o risco de retenção de imagem (*burn-in*) em barras fixas, terminais e editores abertos por horas. Por isso, a configuração ativa deste ambiente prioriza **temas totalmente escuros com alto contraste**:
+> * **Ghostty:** `12-bit Rainbow` (tema embutido de alto contraste com fundo preto puro).
+> * **VS Code & Cursor:** `Hohen-End` (extensão `lucassiqueira.hohen-end-dark-theme`, baseado em Monokai + *Pitch Black* para OLED).
+> * **GNOME Top Bar & Wallpaper:** Preto absoluto `#000000` via `custom-bar` (*User Themes*) + preset `oled-dark`.
+
+Escolha **2 ou 3 paletas oficiais** (mantendo `oled-dark` como padrão para telas OLED e outras como fallback):
 
 | Paleta | Estilo | Ideal para |
 | :--- | :--- | :--- |
+| **OLED High Contrast (`12-bit Rainbow` + `Hohen-End`)** *(Ativo)* | Preto absoluto (`#000000`) com sintaxe de alto contraste | **Monitores OLED** (prevenção de burn-in + máxima legibilidade) |
 | **Catppuccin Mocha** | Escuro suave, pastel aconchegante | Uso prolongado dia/noite (maior suporte de ecossistema) |
 | **Tokyo Night** | Azul-noite vibrante com acentos ciano/roxo | Estética moderna estilo Omarchy/Hyprland |
 | **Kanagawa (Wave)** | Inspirado em gravura japonesa, baixo cansaço visual | Longas sessões de leitura de código |
@@ -174,7 +180,16 @@ Em vez de alterar 6 aplicativos manualmente quando quiser mudar o visual, crie u
 
 ```text
 ~/.config/themes/
-├── current -> ~/.config/themes/tokyo-night   # symlink do tema ativo
+├── current -> ~/.config/themes/oled-dark     # symlink do tema ativo
+├── oled-dark/                                # padrão OLED (preto absoluto + alto contraste)
+│   ├── ghostty.conf            # theme = 12-bit Rainbow
+│   ├── zellij.kdl              # theme "default" (herda paleta do Ghostty)
+│   ├── btop.theme              # TTY
+│   ├── astroui-theme.txt       # astrodark
+│   ├── gnome-shell-panel.css   # #panel, #panel:overview { background-color: #000000 !important; }
+│   ├── vscode-theme.txt        # Hohen-End
+│   ├── gnome-accent.txt        # slate
+│   └── wallpaper.svg           # preto puro #000000
 ├── tokyo-night/
 │   ├── ghostty.conf
 │   ├── zellij.kdl
@@ -183,7 +198,7 @@ Em vez de alterar 6 aplicativos manualmente quando quiser mudar o visual, crie u
 │   ├── gnome-shell-panel.css   # ex: #panel, #panel:overview { background-color: #000000 !important; }
 │   ├── vscode-theme.txt        # ex: Tokyo Night
 │   ├── gnome-accent.txt        # ex: blue
-│   └── wallpaper.jpg
+│   └── wallpaper.svg
 └── catppuccin-mocha/
     ├── ghostty.conf
     ├── zellij.kdl
@@ -192,7 +207,7 @@ Em vez de alterar 6 aplicativos manualmente quando quiser mudar o visual, crie u
     ├── gnome-shell-panel.css   # ex: #panel, #panel:overview { background-color: #11111b !important; }
     ├── vscode-theme.txt        # ex: Catppuccin Mocha
     ├── gnome-accent.txt        # ex: purple
-    └── wallpaper.jpg
+    └── wallpaper.svg
 ```
 
 ### Exemplo do Script `~/.local/bin/theme-switch`

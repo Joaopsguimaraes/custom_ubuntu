@@ -138,21 +138,29 @@ Assim como o Omarchy trata agentes de IA no terminal como parte central do fluxo
 
 * **Status na máquina:** **VS Code** (`/usr/bin/code`) e **Cursor** (`/usr/bin/cursor`) já estão instalados.
 * **Como integrá-los à estética e velocidade do Omarchy:**
-  1. **Mesma fonte e tema do terminal** em `~/.config/Code/User/settings.json` e `~/.config/Cursor/User/settings.json`:
+  1. **Mesma fonte e tema OLED de alto contraste** em `~/.config/Code/User/settings.json` e `~/.config/Cursor/User/settings.json`:
      ```json
      {
        "editor.fontFamily": "'JetBrainsMono Nerd Font', monospace",
        "editor.fontLigatures": true,
        "editor.fontSize": 14,
        "terminal.integrated.fontFamily": "'JetBrainsMono Nerd Font'",
-       "workbench.colorTheme": "Tokyo Night",
+       "workbench.colorTheme": "Hohen-End",
        "window.titleBarStyle": "custom",
        "editor.minimap.enabled": false,
        "breadcrumbs.enabled": false,
        "editor.cursorSmoothCaretAnimation": "on"
      }
      ```
-  2. **Extensões de tema equivalentes:** Instale *Tokyo Night*, *Catppuccin for VSCode* ou *Kanagawa* tanto no VS Code quanto no Cursor para que o script `theme-switch` (do guia 02) consiga alternar ambos automaticamente.
+  2. **Extensão de tema OLED (`Hohen-End`):** Instale **`lucassiqueira.hohen-end-dark-theme`** (*"High contrast theme with black background, very nice for oled screens. Based on monokai + Pitch black"*) tanto no **VS Code** quanto no **Cursor** para manter o mesmo visual totalmente escuro e de alto contraste do Ghostty (`12-bit Rainbow`):
+     ```bash
+     # VS Code (disponível no VS Code Marketplace)
+     code --install-extension lucassiqueira.hohen-end-dark-theme
+
+     # Cursor (como o Open VSX não hospeda essa extensão, instale a partir do .vsix salvo nos dotfiles)
+     cursor --install-extension ~/dotfiles/packages/vsix/lucassiqueira.hohen-end-dark-theme-1.1.2.vsix
+     ```
+     *(Opcionalmente, mantenha também *Tokyo Night* e *Catppuccin for VSCode* instalados se quiser alternar paletas com o `theme-switch` do guia 02.)*
   3. **Opcional — Zed Editor:** Editor escrito em Rust, acelerado por GPU, abertura instantânea (ótimo meio-termo entre Neovim e VS Code):
      ```bash
      curl -f https://zed.dev/install.sh | sh

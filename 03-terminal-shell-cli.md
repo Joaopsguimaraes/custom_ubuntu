@@ -21,8 +21,8 @@ font-size = 12
 font-feature = +calt
 font-feature = +liga
 
-# Tema (ou use config-file apontando para o symlink do theme-switch)
-theme = TokyoNight
+# Tema (alto contraste + fundo preto puro para monitores OLED / prevenção de burn-in)
+theme = 12-bit Rainbow
 # config-file = ?~/.config/themes/current/ghostty.conf
 
 # Visual limpo sem barra de título pesada
@@ -41,9 +41,12 @@ confirm-close-surface = false
 
 # Atalhos úteis (além do Zellij)
 keybind = ctrl+shift+r=reload_config
+
+# Abrir cada nova janela do Ghostty diretamente em uma nova sessão do Zellij
+command = /home/linuxbrew/.linuxbrew/bin/zellij
 ```
 
-> **Dica:** Para listar todos os temas embutidos no Ghostty, rode `ghostty +list-themes`.
+> **Dica (OLED):** O tema embutido **`12-bit Rainbow`** entrega fundo totalmente escuro com cores de alto contraste — ideal para evitar *burn-in* em telas OLED sem sacrificar legibilidade. Para listar outros temas embutidos no Ghostty, rode `ghostty +list-themes`.
 
 ---
 
