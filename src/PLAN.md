@@ -1,8 +1,8 @@
 # Plano Mestre de Implementação — Custom Ubuntu (Estilo Omarchy)
 
-Este é o **plano central de execução** do repositório `custom_ubuntu`, dividido em **4 fases progressivas** para transformar o **Ubuntu 26.04.1 LTS (GNOME Shell 50.1 / Wayland)** em um ambiente de desenvolvimento rápido, *keyboard-first*, visualmente consistente e reprodutível — sem comprometer a estabilidade do sistema de trabalho.
+Este é o **plano central de execução** do repositório `custom_ubuntu`, dividido em **5 fases progressivas** para transformar o **Ubuntu 26.04.1 LTS (GNOME Shell 50.1 / Wayland — com opção de migração para Hyprland nativo)** em um ambiente de desenvolvimento rápido, *keyboard-first*, visualmente consistente e reprodutível — sem comprometer a estabilidade do sistema de trabalho.
 
-> **Como usar este plano:** Execute uma fase por vez. Cada fase possui um arquivo dedicado de overview e acompanhamento em [`../tasks_custom_ubuntu_x/`](../tasks_custom_ubuntu_x/) e consulta a documentação técnica detalhada nos guias [`../01-*.md` até `../06-*.md`](../README.md).
+> **Como usar este plano:** Execute uma fase por vez. Cada fase possui um arquivo dedicado de overview e acompanhamento em [`../tasks_custom_ubuntu_x/`](../tasks_custom_ubuntu_x/) e consulta a documentação técnica detalhada nos guias [`../01-*.md` até `../07-*.md`](../README.md).
 
 ---
 
@@ -14,6 +14,7 @@ Este é o **plano central de execução** do repositório `custom_ubuntu`, divid
 | **Fase 2** | Developer Tools e Editores | Nenhum | [fase-02-developer-tools.md](../tasks_custom_ubuntu_x/fase-02-developer-tools.md) | [04-developer-tools.md](../04-developer-tools.md) |
 | **Fase 3** | GNOME 50 Tiling, Atalhos e Produtividade | Baixo *(backup `dconf` antes)* | [fase-03-gnome-produtividade.md](../tasks_custom_ubuntu_x/fase-03-gnome-produtividade.md) | [01-gnome-tiling-workflow.md](../01-gnome-tiling-workflow.md), [05-productivity-system-glue.md](../05-productivity-system-glue.md) |
 | **Fase 4** | Aparência Unificada, `theme-switch` e Dotfiles | Baixo | [fase-04-aparencia-dotfiles.md](../tasks_custom_ubuntu_x/fase-04-aparencia-dotfiles.md) | [02-appearance-theming.md](../02-appearance-theming.md), [06-dotfiles-backup-reproducibility.md](../06-dotfiles-backup-reproducibility.md) |
+| **Fase 5** | Hyprland Nativo (`LinuxBeginnings/Ubuntu-Hyprland` `26.04`) | Baixo a Médio *(mantém GNOME como fallback)* | [fase-05-hyprland-setup.md](../tasks_custom_ubuntu_x/fase-05-hyprland-setup.md) | [07-hyprland-ubuntu-setup.md](../07-hyprland-ubuntu-setup.md) |
 
 ---
 
@@ -85,7 +86,7 @@ Este é o **plano central de execução** do repositório `custom_ubuntu`, divid
 5. **Launcher + Produtividade do Sistema:**
    * Launcher rápido (`Super + Space`) com *Vicinae*, *Ulauncher* ou *GNOME Overview* acelerado.
    * Clipboard Manager: *Pano* ou *Clipboard Indicator* (`Super + V`).
-   * Screenshots & anotações no Wayland: capturador nativo GNOME (`Print`) + *Gradia* (Flatpak) ou *Flameshot*.
+   * Screenshots & anotações no Wayland: **Flameshot** (`Alt + R` → `/usr/bin/flameshot gui`, config versionada em `~/dotfiles/flameshot/`) + capturador nativo GNOME (`Print`) para screencasts.
    * Web Apps (PWAs) limpos via script `~/.local/bin/webapp-create` (`--app=URL`) para apps web diários (WhatsApp, Gmail, Calendar, Notion).
    * Micro-scripts no Zsh: `proj` (abrir projetos em `~/studies-projects` via `fzf`), `fkill` (matar processos) e `gh-open`.
 
@@ -93,7 +94,7 @@ Este é o **plano central de execução** do repositório `custom_ubuntu`, divid
 * **Disciplina de Workspaces Fixos:** Mantenha cada tipo de atividade sempre no mesmo número (ex: `1` Terminal/Zellij, `2` Cursor/VS Code, `3` Navegador/Docs, `4` Comunicação/PWAs, `5` Docker/DB, `6` Notas/Música) e navegue instantaneamente com `Super + 1..6`.
 * **Organização de janelas sem mouse:** Encaixe janelas com os atalhos da extensão de tiling escolhida, feche com `Super + Q` e chame o terminal em qualquer tela com `Super + Return`.
 * **Apps Web sem poluição de abas:** Abra WhatsApp, Gmail ou Notion pelo launcher (`Super` / `Super + Space`) como janelas isoladas e jogue-as no Workspace 4.
-* **Clipboard e Capturas:** Use `Super + V` para recuperar qualquer trecho/imagem copiada recentemente e `Print` (+ *Gradia*) para compartilhar capturas anotadas em segundos.
+* **Clipboard e Capturas:** Use `Super + V` para recuperar qualquer trecho/imagem copiada recentemente e `Alt + R` (**Flameshot**) para capturar, anotar e copiar/salvar screenshots em segundos (`Print` para screencasts nativos).
 
 ---
 
@@ -119,3 +120,26 @@ Este é o **plano central de execução** do repositório `custom_ubuntu`, divid
 * **Trocar o visual do sistema inteiro em 2 segundos:** Rode `theme-switch catppuccin-mocha` (ou `theme-pick` para escolher interativamente com `fzf`) — a Top Bar, o wallpaper, o accent do GNOME e o VS Code/Cursor atualizam automaticamente (no Ghostty, recarregue com `Ctrl + Shift + R`). Para manter a barra sempre em **preto absoluto (`#000000`)**, basta manter `#000000 !important` no `gnome-shell-panel.css` (ou omitir a sobrescrita por tema).
 * **Manter o ambiente sempre sincronizado no Git:** Sempre que ajustar um alias, atalho ou tema, faça `git commit` e `git push` no seu repositório `~/dotfiles` (e atualize o `Brewfile`/dumps `dconf` periodicamente).
 * **Reconstrução ou Rollback rápido:** Em uma máquina nova, rode `brew bundle` + `stow` + `dconf load`. Em caso de problema com alguma extensão após update do GNOME, use o comando de emergência `gsettings set org.gnome.shell disable-user-extensions true` via TTY (`Ctrl + Alt + F3`).
+
+---
+
+## Fase 5 — Hyprland Nativo no Ubuntu 26.04 (`LinuxBeginnings/Ubuntu-Hyprland`)
+
+**Objetivo:** Migrar a gestão de janelas e workspaces para o **Hyprland** (Wayland tiling nativo) usando o instalador modular **[LinuxBeginnings/Ubuntu-Hyprland (branch `26.04`)](https://github.com/LinuxBeginnings/Ubuntu-Hyprland/tree/26.04)** + `Hyprland-Dots` (**Quickshell**, Waybar, Rofi, SwayNC, Wallust), mantendo toda a stack de terminal/dev já configurada e o GNOME 50 disponível como fallback na tela de login.
+
+### O que será configurado
+1. **Backup Preventivo Pré-Hyprland (`~/backups/pre-hyprland-*/`):** Snapshot do `~/.zshrc`, configs em `~/.config/` (`ghostty`, `zellij`, `flameshot`, `themes`, `mise`, `starship.toml`) e `dconf` antes de executar o instalador.
+2. **Instalação via `LinuxBeginnings/Ubuntu-Hyprland` (`-b 26.04`):**
+   * Clone manual da branch `26.04` em `~/Ubuntu-Hyprland` e execução de `./install.sh` como usuário padrão (nunca como `sudo`/`root`), com verificação prévia de NVIDIA/`nouveau` se aplicável.
+   * Seleção no checklist `whiptail` (ou `--preset`): **Hyprland + Quickshell + `Hyprland-Dots` + GTK Themes + Bluetooth**, mantendo **`zsh`/Oh-My-Zsh desmarcado** (para preservar o `~/.zshrc` atual) e **GDM nativo** (ou SDDM opcional).
+3. **Camada de Customização Isolada (`~/.config/hypr/UserConfigs/`):**
+   * `01-UserDefaults.conf`: definição de `$term = ghostty`, navegador, gerenciador de arquivos e editor.
+   * `UserKeybinds.conf`: alinhamento aos atalhos do fluxo (`Super + Return`, `Super + Space`, `Super + 1..6`, `Super + H/J/K/L`, `Super + Q/F/M`, `Super + V` via `cliphist` e `Alt + R` para Flameshot).
+   * `Monitors.conf` e `WindowRules.conf`: configuração de monitores (`hyprctl monitors all`) e regras para Flameshot e PWAs (`WebApp-*` no Workspace 4).
+4. **Alinhamento Visual OLED & Versionamento:**
+   * Consistência com o perfil **OLED `#000000`** (`nwg-look` com `adw-gtk3-dark` + `Papirus-Dark` + `JetBrainsMono Nerd Font 11`, Waybar/Quickshell escuros e `UserDecorations.conf`).
+   * Versionamento de `~/.config/hypr/UserConfigs/` e `ubuntu-hyprland-preset.sh` em `~/dotfiles/hypr/` via GNU Stow.
+
+### Como deve ser utilizado no dia a dia
+* **Gestão nativa sem fricção:** Navegue entre os workspaces `1..6` (`Super + 1..6`), mova foco e janelas com `Super + H/J/K/L` e recarregue ajustes instantaneamente com `hyprctl reload`.
+* **Fallback e manutenção seguros:** Caso precise voltar ao GNOME, basta selecionar **Ubuntu (GNOME)** na tela de login; para diagnósticos consulte `~/Ubuntu-Hyprland/Install-Logs/` e, se desejar remover, use `./uninstall.sh --dry-run` no repositório clonado.

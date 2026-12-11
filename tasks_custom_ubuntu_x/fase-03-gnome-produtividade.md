@@ -22,7 +22,7 @@ Esta fase transforma a navegação gráfica do **GNOME Shell 50.1 (Wayland)** em
 | **Space Bar + Just Perfection + Blur my Shell** | Extension Manager | Workspaces `1..6` estilo Waybar, animações rápidas e visual limpo |
 | **Atalhos `gsettings` + Custom Shortcuts** | GNOME `dconf` | `Super + 1..6`, `Super + Shift + 1..6`, `Super + Q`, `Super + F`, `Super + Return` |
 | **Launcher (`Super + Space`)** | *Vicinae* / *Ulauncher* / Overview | Abertura rápida de apps, scripts e busca sem tocar no mouse |
-| **Clipboard + Screenshots** | *Pano* ou *Clipboard Indicator* + *Gradia* | Histórico (`Super + V`) e capturas anotadas nativas no Wayland |
+| **Clipboard + Screenshots** | *GPaste* + **Flameshot** (`Alt + R`) | Histórico (`Super + V`) e capturas anotadas rápidas (`/usr/bin/flameshot gui`) |
 | **Web Apps (PWAs) + Micro-scripts** | `~/.local/bin/webapp-create`, `~/.zshrc` | WhatsApp/Gmail/Notion em janelas limpas + funções `proj`, `fkill`, `gh-open` |
 
 ---
@@ -34,10 +34,10 @@ Esta fase transforma a navegação gráfica do **GNOME Shell 50.1 (Wayland)** em
 - [x] **3.3** Instalar e configurar **apenas 1** extensão de tiling (*Tiling Shell* recomendada: gaps `8–10px` e borda na janela ativa)
 - [x] **3.4** Instalar **Space Bar** (workspaces `1..6`), **Just Perfection** (animações em *Fast/Fastest* e limpeza da barra) e **Blur my Shell** *(desativando o módulo **Panel** se for usar a barra em cor sólida `#000000` na Fase 4)*; ativar *Auto-hide* na Ubuntu Dock
 - [x] **3.5** Rodar os comandos `gsettings` de workspaces fixos (6) e atalhos `Super + 1..6`, `Super + Q`, `Super + F`, `Super + M` e `Alt + Tab` por workspace
-- [x] **3.6** Cadastrar atalhos personalizados no GNOME (`Super + Return` → `ghostty`, `Super + B` → navegador, `Super + E` → `nautilus`)
+- [x] **3.6** Cadastrar atalhos personalizados no GNOME (`Alt + R` → `/usr/bin/flameshot gui`, `Super + Return` → `ghostty`, `Super + B` → `brave-browser-stable`, `Super + E` → `nautilus`)
 - [x] **3.7** Escolher e configurar launcher (`Vicinae`, `Ulauncher` com `ulauncher-toggle` ou GNOME Overview acelerado) *(Ulauncher v6 em `Super + Space`)*
 - [x] **3.8** Instalar extensão de Clipboard (**Pano** — com `gir1.2-gda-5.0 gir1.2-gsound-1.0` — ou **Clipboard Indicator**) e mapear `Super + V` *(configurado com GPaste)*
-- [x] **3.9** Configurar anotações de screenshot (Flatpak + **Gradia**, ou **Flameshot** com permissão Wayland)
+- [x] **3.9** Configurar **Flameshot** (`sudo apt install -y flameshot`, atalho `Alt + R` → `/usr/bin/flameshot gui`, permissão Wayland e config `flameshot.ini` versionada via Stow)
 - [x] **3.10** Criar script `~/.local/bin/webapp-create` e gerar PWAs dos seus apps web diários (ex: WhatsApp, Gmail, Calendar, Notion)
 - [x] **3.11** Adicionar micro-scripts `proj`, `fkill` e `gh-open` no `~/.zshrc`
 
@@ -52,7 +52,7 @@ Esta fase transforma a navegação gráfica do **GNOME Shell 50.1 (Wayland)** em
 | `Super + Return` / `Super + Q` | Abre Ghostty / Fecha janela focada |
 | `Super + F` / `Super + M` | Tela cheia real / Maximizar |
 | `Super + Space` / `Super + V` | Abre launcher / Abre histórico do clipboard |
-| `Print` | Captura/gravação nativa Wayland do GNOME (editar com *Gradia* quando precisar anotar) |
+| `Alt + R` | Abre o **Flameshot** (`/usr/bin/flameshot gui`) para captura e anotações rápidas (`Print` para screencast nativo) |
 | `proj` / `fkill` / `gh-open` | Abre projeto em `~/studies-projects`, mata processo ou abre repo GitHub via `fzf` |
 
 ---

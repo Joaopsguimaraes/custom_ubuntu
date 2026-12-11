@@ -18,7 +18,7 @@ Configuração validada e aplicada no ambiente local:
 | **CLIs Modernas (Homebrew)** | `eza`, `bat`, `ripgrep`, `fd`, `fzf`, `zoxide`, `btop`, `lazygit`, `lazydocker`, `yazi`, `jq`, `gh`, `uv`, `stow` |
 | **Runtimes & Editores** | **Mise** (`node`, `python`, `go`, `bun`), **Neovim + AstroNvim**, **VS Code** & **Cursor** (`Hohen-End` OLED), **Docker** |
 | **AI Coding Agents CLI** | `claude` (Claude Code), `agy` (Antigravity CLI), `codex` |
-| **GNOME Tiling & UI** | **Tiling Shell**, **Space Bar**, **Just Perfection**, **Blur my Shell**, **User Themes** (`custom-bar` `#000000`), **GPaste**, **Ulauncher v6** |
+| **GNOME Tiling & UI** | **Tiling Shell**, **Space Bar**, **Just Perfection**, **Blur my Shell**, **User Themes** (`custom-bar` `#000000`), **GPaste**, **Ulauncher v6**, **Flameshot** (`Alt + R`) |
 | **Temas & Dotfiles** | Foco **OLED / prevenção de burn-in** (`12-bit Rainbow` no Ghostty, `Hohen-End` no VS Code/Cursor, Top Bar `#000000`); presets `oled-dark`, `tokyo-night` e `catppuccin-mocha` via `theme-switch` + **GNU Stow** em `Joaopsguimaraes/dotfiles` (privado) |
 
 > **Nota sobre Wayland no Ubuntu 26.04 / GNOME 50:** Ferramentas legadas dependentes de X11 (como `xclip`, `xdotool`, `wmctrl` ou `rofi` clássico X11) devem ser evitadas. Toda a documentação abaixo prioriza alternativas **Wayland-nativas**.
@@ -35,7 +35,7 @@ Atualize o sistema, instale os pacotes essenciais via `apt` e configure o **Home
 
 ```bash
 sudo apt update && sudo apt upgrade -y
-sudo apt install -y build-essential procps curl file git zsh wl-clipboard \
+sudo apt install -y build-essential procps curl file git zsh wl-clipboard flameshot \
   zsh-autosuggestions zsh-syntax-highlighting \
   gnome-shell-extensions gnome-shell-extension-manager gnome-tweaks dconf-editor \
   adw-gtk3 papirus-icon-theme
@@ -94,7 +94,7 @@ rm -f /tmp/JetBrainsMono.tar.xz
 [ -f ~/.zshrc ] && [ ! -L ~/.zshrc ] && mv ~/.zshrc ~/.zshrc.pre-dotfiles
 
 cd ~/dotfiles
-stow zsh ghostty zellij starship themes custom-bar scripts
+stow zsh ghostty zellij starship flameshot themes custom-bar scripts
 ```
 
 ### 6. Restaurar extensões e configurações do GNOME (`dconf`)
@@ -106,7 +106,7 @@ stow zsh ghostty zellij starship themes custom-bar scripts
    * `blur-my-shell@aunetx` (*Blur my Shell*)
    * `GPaste@gnome-shell-extensions.gnome.org` (*GPaste*)
    * `user-theme@gnome-shell-extensions.gcampax.github.com` (*User Themes*, incluso em `gnome-shell-extensions`)
-2. Carregue os dumps seletivos do `dconf` e aplique o tema base:
+2. Carregue os dumps seletivos do `dconf` (inclui os atalhos personalizados como `Alt + R` → `/usr/bin/flameshot gui`, `Super + Return` → `ghostty`, `Super + Space` → `ulauncher-toggle`) e aplique o tema base:
 
 ```bash
 dconf load /org/gnome/desktop/wm/keybindings/ < ~/dotfiles/gnome/wm-keybindings.ini
@@ -165,12 +165,15 @@ Siga os arquivos na ordem abaixo para construir o ambiente de forma incremental 
    * **Neovim + AstroNvim** (já instalado), **AI Coding Agents CLI (`claude`, `agy`, `codex`)**, integração com **VS Code / Cursor / Zed**, **Docker Engine**, **GitHub CLI (`gh`)** e **uv**.
 5. **[05-productivity-system-glue.md](./05-productivity-system-glue.md)**
    * Clipboard Manager (*Pano* / *Clipboard Indicator* + `wl-clipboard`).
-   * Screenshots e anotações rápidas (*GNOME nativo* + *Gradia* / *Flameshot*).
+   * Screenshots e anotações rápidas (**Flameshot** em `Alt + R` como ferramenta core + *GNOME nativo* / *Gradia*).
    * Web Apps / PWAs limpos sem barra de endereço (`--app=`) e scripts rápidos de produtividade.
 6. **[06-dotfiles-backup-reproducibility.md](./06-dotfiles-backup-reproducibility.md)**
    * Gerenciamento de dotfiles com **GNU Stow** ou **Chezmoi**.
    * Backup completo das configurações do GNOME via `dconf`.
    * Checklist final de verificação e estratégia de rollback.
+7. **[07-hyprland-ubuntu-setup.md](./07-hyprland-ubuntu-setup.md)**
+   * Instalação e gestão do **Hyprland nativo no Ubuntu 26.04** seguindo **[LinuxBeginnings/Ubuntu-Hyprland (`26.04`)](https://github.com/LinuxBeginnings/Ubuntu-Hyprland/tree/26.04)** + `Hyprland-Dots` (**Quickshell**, Waybar, Rofi, SwayNC, Wallust).
+   * Integração via `~/.config/hypr/UserConfigs/` com **Ghostty**, **Zsh + Starship**, atalhos `Super + 1..6` / `Alt + R`, estética OLED `#000000` e rollback seguro mantendo o GNOME como fallback.
 
 ---
 
@@ -195,9 +198,10 @@ Siga os arquivos na ordem abaixo para construir o ambiente de forma incremental 
 
 ## Plano de Execução e Tasks por Fase
 
-* **Plano Mestre Completo:** **[src/PLAN.md](./src/PLAN.md)** — detalha o que será configurado e como utilizar cada camada em todas as 4 fases.
+* **Plano Mestre Completo:** **[src/PLAN.md](./src/PLAN.md)** — detalha o que será configurado e como utilizar cada camada em todas as 5 fases.
 * **Overviews e Checklists por Fase (`tasks_custom_ubuntu_x/`):**
   1. **[Fase 01 — Base de Pacotes, Terminal, Shell e CLIs](./tasks_custom_ubuntu_x/fase-01-terminal-shell-cli.md)** *(0 risco ao desktop)*
   2. **[Fase 02 — Developer Tools e Editores](./tasks_custom_ubuntu_x/fase-02-developer-tools.md)** *(0 risco ao desktop)*
   3. **[Fase 03 — GNOME 50 Tiling, Atalhos e Produtividade](./tasks_custom_ubuntu_x/fase-03-gnome-produtividade.md)** *(fazer backup `dconf` antes)*
   4. **[Fase 04 — Aparência Unificada, `theme-switch` e Dotfiles](./tasks_custom_ubuntu_x/fase-04-aparencia-dotfiles.md)** *(versionamento e reprodutibilidade)*
+  5. **[Fase 05 — Hyprland Nativo no Ubuntu 26.04 (`LinuxBeginnings/Ubuntu-Hyprland`)](./tasks_custom_ubuntu_x/fase-05-hyprland-setup.md)** *(gestão nativa de janelas em Wayland mantendo GNOME como fallback)*

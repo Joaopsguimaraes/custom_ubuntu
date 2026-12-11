@@ -63,4 +63,4 @@ Esta última fase fecha o ciclo do "Omarchy pessoal no Ubuntu": unifica a estét
 
 ---
 
-**Navegação:** [← Fase 03](./fase-03-gnome-produtividade.md) | [Plano Mestre](../src/PLAN.md) | [README Principal](../README.md)
+**Navegação:** [← Fase 03](./fase-03-gnome-produtividade.md) | [Plano Mestre](../src/PLAN.md) | [Fase 05 →](./fase-05-hyprland-setup.md) | [README Principal](../README.md)

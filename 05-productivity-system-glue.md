@@ -39,23 +39,30 @@ No dia a dia de desenvolvimento, copiar tokens, URLs, comandos e snippets sem pe
 
 No Omarchy, você captura uma região, coloca uma seta/destaque/blur em dados sensíveis e já tem a imagem no clipboard em 3 segundos.
 
-### Fluxo Recomendado no Ubuntu 26.04 (Wayland + GNOME 50)
+### Fluxo Core no Ubuntu 26.04 (Wayland + GNOME 50)
 
-1. **Captura nativa do GNOME (`Print`):**
-   * Já suporta seleção de área, janela única, tela inteira e **gravação de tela em vídeo (screencast)** nativamente no Wayland, copiando automaticamente para o clipboard e salvando em `~/Pictures/Screenshots`.
-2. **Anotação rápida (setas, retângulos, ofuscar senhas/tokens):**
-   * **Gradia** (moderno, feito em GTK4/libadwaita especificamente para GNOME/Wayland — adiciona padding bonito, fundo gradiente, setas e censura de texto):
+1. **Ferramenta principal — Flameshot (`Alt + R`):**
+   * Ferramenta core do dia a dia para capturar região, desenhar setas/retângulos/texto, aplicar blur/pixelate em dados sensíveis, copiar para o clipboard e salvar automaticamente em `~/Pictures`.
+   * **Instalação:**
      ```bash
-     # Via Flatpak (recomendado)
+     sudo apt install -y flameshot
+     ```
+   * **Atalho personalizado no GNOME (`Alt + R`):**
+     Em **Configurações → Teclado → Ver e personalizar atalhos → Atalhos personalizados** (já salvo em `~/dotfiles/gnome/custom-keybindings.ini`):
+     * **Nome:** `Flameshot Screenshot`
+     * **Comando:** `/usr/bin/flameshot gui`
+     * **Atalho:** `Alt + R` (`<Alt>r`)
+   * **Configuração versionada (`~/.config/flameshot/flameshot.ini` via `stow flameshot`):**
+     * `startupLaunch=true`, `saveAfterCopy=true`, `saveAsFileExtension=jpeg`, `savePath=~/Pictures`, `allowMultipleGuiInstances=true`, `showSelectionGeometry=3`.
+   * *(No GNOME Wayland, na primeira execução do `/usr/bin/flameshot gui`, confirme a permissão no portal de captura de tela do GNOME.)*
+2. **Complementos opcionais:**
+   * **Captura/gravação nativa do GNOME (`Print`):** útil principalmente para **gravação de tela em vídeo (screencast)** nativa no Wayland.
+   * **Gradia** (opcional, GTK4/libadwaita via Flatpak — adiciona padding/fundo gradiente para apresentações):
+     ```bash
      sudo apt install -y flatpak
      flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
      flatpak install -y flathub be.alexandervanhee.gradia
      ```
-   * **Alternativa clássica — Flameshot:**
-     ```bash
-     sudo apt install -y flameshot
-     ```
-     *(No GNOME Wayland, ao usar Flameshot em atalho personalizado, use o comando `flameshot gui` e confirme a permissão do portal de captura de tela na primeira vez.)*
 
 ---
 

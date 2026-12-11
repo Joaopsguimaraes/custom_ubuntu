@@ -173,9 +173,10 @@ Em **Configurações → Teclado → Ver e personalizar atalhos → Atalhos pers
 | Ação | Atalho Sugerido | Comando |
 | :--- | :--- | :--- |
 | Abrir Terminal (Ghostty) | `Super + Return` | `ghostty` |
-| Abrir Navegador | `Super + B` | `google-chrome` (ou `firefox` / `brave-browser`) |
+| Abrir Navegador | `Super + B` | `brave-browser-stable` (ou `google-chrome` / `firefox`) |
 | Abrir Gerenciador de Arquivos | `Super + E` | `nautilus` |
 | Abrir Launcher | `Super + Space` | `ulauncher-toggle` (ou `vicinae toggle`) |
+| Screenshot com Anotação (Flameshot) | `Alt + R` | `/usr/bin/flameshot gui` |
 | Bloquear Tela | `Super + Escape` | *(já nativo via `Super + L`, ou remapear)* |
 
 ---
@@ -190,4 +191,5 @@ Em **Configurações → Teclado → Ver e personalizar atalhos → Atalhos pers
 | `Super + Q` | Fecha a janela ativa |
 | `Super + F` | Fullscreen real (sem barra superior) |
 | `Super + Space` | Abre o launcher |
+| `Alt + R` | Abre o **Flameshot** (`/usr/bin/flameshot gui`) para captura e anotação |
 | `Alt + Tab` | Alterna janelas dentro do mesmo workspace |
