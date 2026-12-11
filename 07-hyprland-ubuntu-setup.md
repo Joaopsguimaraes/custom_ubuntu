@@ -228,7 +228,7 @@ bind = $mainMod, slash, exec, $HOME/.config/hypr/scripts/KeyHints.sh
 
 Para manter a mesma filosofia **OLED / prevenção de burn-in** documentada em [02-appearance-theming.md](./02-appearance-theming.md):
 
-1. **Wallpaper preto absoluto (`#000000`):** selecione o wallpaper preto sólido (ex.: `~/.config/themes/oled-dark/wallpaper.svg` ou um `.png` `#000000`) via seletor de wallpaper (`Super + W`) ou `swww img`.
+1. **Wallpaper preto absoluto (`#000000`) como padrão no desktop e no bloqueio (`hyprlock`):** versionado em `~/dotfiles/hypr/Pictures/Wallpapers/oled-black.png` (stowed para `~/Pictures/Wallpapers/oled-black.png`), aplicado automaticamente no boot via `user_startup.lua` (`awww img` + `.wallpaper_current`) e configurado em `~/.config/hypr/hyprlock.conf` com **`JetBrainsMono Nerd Font`** em toda a tela de bloqueio.
 2. **Waybar / Quickshell e Bordas:** ajuste o CSS da Waybar (`~/.config/waybar/style.css`) ou preset do Quickshell para fundo `#000000` e borda discreta na janela ativa em `~/.config/hypr/UserConfigs/UserDecorations.conf`:
    ```ini
    general {
