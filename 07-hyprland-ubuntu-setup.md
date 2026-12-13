@@ -228,7 +228,8 @@ bind = $mainMod, slash, exec, $HOME/.config/hypr/scripts/KeyHints.sh
 
 Para manter a mesma filosofia **OLED / prevenção de burn-in** documentada em [02-appearance-theming.md](./02-appearance-theming.md):
 
-1. **Wallpaper preto absoluto (`#000000`) como padrão no desktop e no bloqueio (`hyprlock`):** versionado em `~/dotfiles/hypr/Pictures/Wallpapers/oled-black.png` (stowed para `~/Pictures/Wallpapers/oled-black.png`), aplicado automaticamente no boot via `user_startup.lua` (`awww img` + `.wallpaper_current`) e configurado em `~/.config/hypr/hyprlock.conf` com **`JetBrainsMono Nerd Font`** em toda a tela de bloqueio.
+1. **Wallpaper preto absoluto (`#000000`) como padrão no desktop e no bloqueio (`hyprlock`):** versionado em `~/dotfiles/hypr/Pictures/Wallpapers/oled-black.png` (stowed para `~/Pictures/Wallpapers/oled-black.png`), aplicado automaticamente no boot via `user_startup.lua` (`awww img` + cópia para `.wallpaper_current`) e configurado em `~/.config/hypr/hyprlock.conf` com **`JetBrainsMono Nerd Font`** em toda a tela de bloqueio.
+   * **Importante (Wallust + wallpaper `#000000`):** como `oled-black.png` não tem variedade de cores, o `WallustSwww.sh` falharia com `Error: Not enough colors!` e alerta crítico no SwayNC. Para evitar isso sem alterar scripts upstream, fixe o tema monocromático em `~/.local/state/hypr/global_theme` (`base16-grayscale-dark`, versionado via Stow).
 2. **Waybar / Quickshell e Bordas:** ajuste o CSS da Waybar (`~/.config/waybar/style.css`) ou preset do Quickshell para fundo `#000000` e borda discreta na janela ativa em `~/.config/hypr/UserConfigs/UserDecorations.conf`:
    ```ini
    general {
@@ -248,6 +249,33 @@ Para manter a mesma filosofia **OLED / prevenção de burn-in** documentada em [
 3. **GTK + Ícones + Fonte:** execute `nwg-look` dentro do Hyprland e confirme `adw-gtk3-dark`, `Papirus-Dark` e `JetBrainsMono Nerd Font 11`.
 4. **Ghostty & VS Code / Cursor:** permanecem com `12-bit Rainbow` e `Hohen-End` sem nenhuma alteração.
 
+### 4.5 Hardening e Prevenção de Erros no Ubuntu 26.04 (Pós-Instalação)
+
+Após instalar via `Ubuntu-Hyprland` (`26.04`) + PPA `cppiber/hyprland` em hardware com GPU híbrida (**Intel Iris Xe + NVIDIA MX350**) e dual-session (**GDM + GNOME + Hyprland**), aplique estes ajustes para eliminar alertas falsos, *core dumps* no shutdown e erros em logs:
+
+| Problema Observado nos Logs | Causa Raiz | Correção Aplicada (Reprodutível) |
+| :--- | :--- | :--- |
+| **Crash `SIGABRT` do `hyprpaper` em todo shutdown** (`Backend.cpp:357` / `Disconnected from pollfd`) | O pacote `.deb` ativa `hyprpaper.service` globalmente sem `hyprpaper.conf`, competindo com o `awww-daemon` usado pelo `Hyprland-Dots` | Mascarar no usuário (`systemctl --user mask --now hyprpaper.service`) e desabilitar globalmente (`sudo systemctl --global disable hyprpaper.service`) |
+| **Alerta crítico `Wallust failed` no SwayNC** (`Error: Not enough colors!` em `~/.cache/wallust/wallust-swww.log`) | `WallustSwww.sh` tenta extrair paleta de `oled-black.png` (`#000000` puro) | Versionar `~/.local/state/hypr/global_theme` com `base16-grayscale-dark` (suportado nativamente por `WallustSwww.sh`) e copiar (`cp -f`) em vez de criar symlink para `.wallpaper_current` |
+| **Warnings de DRM / risco de software rendering** (`Skipping card1, not a KMS device` + `evdi.0..3: refusing to guess among 2 renderD candidates`) | Notebook híbrido (Intel Iris Xe = KMS; NVIDIA MX350 = 3D sem KMS) + módulos virtuais `evdi` (DisplayLink) sem `AQ_DRM_DEVICES` definido antes do compositor | Versionar `~/.config/environment.d/90-hyprland-drm.conf` com `AQ_DRM_DEVICES=/dev/dri/by-path/pci-0000:00:02.0-card` *(em outro hardware, confira o PCI da GPU primária via `lspci` + `ls -la /dev/dri/by-path/`)* |
+| **`swaync.service` e `hypridle.service` falhando no GDM / rodando no GNOME** + erro Vulkan (`VK_ERROR_INCOMPATIBLE_DRIVER`) no `swaync` | Unidades habilitadas em `/etc/systemd/user/graphical-session.target.wants/` sem restrição de desktop e sem `GSK_RENDERER=ngl` | Drop-ins versionados em `~/.config/systemd/user/{swaync,hypridle}.service.d/override.conf` (`ConditionEnvironment=XDG_CURRENT_DESKTOP=Hyprland` + `Environment=GSK_RENDERER=ngl` no `swaync`) e globais em `/etc/systemd/user/` para o greeter GDM; adicionar `"notifications": {}` em `widget-config` de `~/.config/swaync/config.json` |
+| **`apparmor="DENIED"` em `notify-send` → `swaync`** (`member="GetCapabilities"`) | Perfil `/etc/apparmor.d/notify-send` do Ubuntu 26.04 só libera `{GetServerInformation,Notify}` | Criar regra local `/etc/apparmor.d/local/notify-send` liberando `member=GetCapabilities` e recarregar com `sudo apparmor_parser -r /etc/apparmor.d/notify-send` |
+| **`sh: 1: nm-applet: not found`** no log `/tmp/hypr-lua-startup-nm-applet.log` | `startup.lua` chama `nm-applet`, mas `network-manager-applet` não foi instalado | Instalar `sudo apt install -y --no-install-recommends network-manager-applet` |
+| **Pop-ups repetidos do Apport (`update-notifier-crash`)** | Arquivos `.crash` acumulados em `/var/crash/` (conflito `dpkg` na primeira migração para o PPA + `SIGABRT`/`SIGSEGV` de encerramento de `start-hyprland`/`hyprlock`/`xdg-desktop-portal-hyprland`) | Limpar periodicamente com `sudo rm -f /var/crash/*.crash` após validar que o erro ocorreu apenas no shutdown/instalação |
+
+> **Automação das correções de sistema (`root`):** todas as etapas que exigem `sudo` (AppArmor, desabilitar `hyprpaper.service` globalmente, drop-ins globais para o GDM, `network-manager-applet` e limpeza de `/var/crash/`) estão automatizadas e idempotentes em **`~/dotfiles/hypr/hyprland-system-fixes.sh`**.
+
+```bash
+# Aplicar correções de sistema (root) de forma idempotente:
+sudo bash ~/dotfiles/hypr/hyprland-system-fixes.sh
+
+# Aplicar correções de sessão do usuário (sem sudo):
+systemctl --user daemon-reload
+systemctl --user mask --now hyprpaper.service
+```
+
+> **Nota sobre DisplayLink (EVDI):** o arquivo `~/.config/environment.d/90-hyprland-drm.conf` fixa o Aquamarine na GPU Intel Iris Xe (`pci-0000:00:02.0-card`). Caso venha a usar uma dock DisplayLink (`evdi`) no Hyprland, adicione o card correspondente separado por `:` (ex.: `AQ_DRM_DEVICES=/dev/dri/by-path/pci-0000:00:02.0-card:/dev/dri/by-path/platform-evdi.0-card`).
+
 ---
 
 ## 5. Versionamento com GNU Stow e Reprodutibilidade
@@ -255,21 +283,56 @@ Para manter a mesma filosofia **OLED / prevenção de burn-in** documentada em [
 Para manter suas customizações do Hyprland sincronizadas no seu repositório `~/dotfiles` (sem precisar versionar todos os arquivos gerados pelo `Hyprland-Dots`):
 
 ```bash
-# Exemplo de estrutura sugerida em ~/dotfiles/hypr/
+# Estrutura versionada em ~/dotfiles/hypr/
 ~/dotfiles/
 └── hypr/
-    ├── .config/hypr/UserConfigs/
-    │   ├── 01-UserDefaults.conf
-    │   ├── UserKeybinds.conf
-    │   ├── UserDecorations.conf
-    │   ├── Monitors.conf
-    │   └── WindowRules.conf
-    └── ubuntu-hyprland-preset.sh   # seu preset.sh para reinstalação limpa
+    ├── .stow-local-ignore                     # ignora os scripts de instalação/sistema
+    ├── .XCompose                              # correção de acentos / dead keys no Wayland
+    ├── .config/
+    │   ├── environment.d/
+    │   │   └── 90-hyprland-drm.conf           # AQ_DRM_DEVICES (Intel Iris Xe)
+    │   ├── hypr/
+    │   │   ├── hyprlock.conf                  # tela de bloqueio OLED + JetBrainsMono
+    │   │   ├── waybar/style/
+    │   │   │   └── OLED-Monochrome.css
+    │   │   └── UserConfigs/
+    │   │       ├── monitors.lua
+    │   │       ├── user_decorations.lua
+    │   │       ├── user_defaults.lua
+    │   │       ├── user_env.lua
+    │   │       ├── user_keybinds.lua
+    │   │       ├── user_settings.lua
+    │   │       ├── user_startup.lua
+    │   │       └── user_window_rules.lua
+    │   └── systemd/user/
+    │       ├── hypridle.service.d/override.conf
+    │       └── swaync.service.d/override.conf
+    ├── .local/state/hypr/
+    │   └── global_theme                       # base16-grayscale-dark (evita falha do Wallust no OLED)
+    ├── Pictures/Wallpapers/
+    │   └── oled-black.png
+    ├── ubuntu-hyprland-preset.sh              # preset.sh para reinstalação limpa
+    └── hyprland-system-fixes.sh               # correções root (AppArmor, GDM, hyprpaper, /var/crash)
 ```
 
-Ao reconstruir em um novo Ubuntu 26.04:
-1. Rode o instalador do `LinuxBeginnings/Ubuntu-Hyprland` (`-b 26.04`) usando seu `preset.sh`.
-2. Aplique seus overrides com `cd ~/dotfiles && stow hypr` (fazendo backup dos `UserConfigs/` padrão antes, se houver conflito).
+Ao reconstruir em um novo Ubuntu 26.04 ou recuperar backup:
+1. Rode o instalador do `LinuxBeginnings/Ubuntu-Hyprland` (`-b 26.04`) usando seu `ubuntu-hyprland-preset.sh`.
+2. Crie os diretórios de estado/drop-in e aplique seus overrides com `--no-folding` (evita symlinks de diretório que o `systemd` ignora ou que poluem `~/dotfiles` com arquivos de runtime):
+   ```bash
+   mkdir -p ~/.config/environment.d \
+            ~/.config/systemd/user/swaync.service.d \
+            ~/.config/systemd/user/hypridle.service.d \
+            ~/.local/state/hypr
+   cd ~/dotfiles && stow --no-folding hypr
+   ```
+   *(Faça backup dos arquivos padrão em `~/.config/hypr/UserConfigs/` antes, se houver conflito de symlink.)*
+3. Aplique as correções de sistema e de sessão:
+   ```bash
+   sudo bash ~/dotfiles/hypr/hyprland-system-fixes.sh
+   systemctl --user daemon-reload
+   systemctl --user mask --now hyprpaper.service
+   ```
+4. No `~/.config/swaync/config.json`, confirme que `"widget-config"` contém `"notifications": {}` (evita warning `notifications: Config not found!`) e reinicie a sessão para carregar `AQ_DRM_DEVICES`.
 
 ---
 
