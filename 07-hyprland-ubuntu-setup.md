@@ -257,7 +257,7 @@ Após instalar via `Ubuntu-Hyprland` (`26.04`) + PPA `cppiber/hyprland` em hardw
 | :--- | :--- | :--- |
 | **Crash `SIGABRT` do `hyprpaper` em todo shutdown** (`Backend.cpp:357` / `Disconnected from pollfd`) | O pacote `.deb` ativa `hyprpaper.service` globalmente sem `hyprpaper.conf`, competindo com o `awww-daemon` usado pelo `Hyprland-Dots` | Mascarar no usuário (`systemctl --user mask --now hyprpaper.service`) e desabilitar globalmente (`sudo systemctl --global disable hyprpaper.service`) |
 | **Alerta crítico `Wallust failed` no SwayNC** (`Error: Not enough colors!` em `~/.cache/wallust/wallust-swww.log`) | `WallustSwww.sh` tenta extrair paleta de `oled-black.png` (`#000000` puro) | Versionar `~/.local/state/hypr/global_theme` com `base16-grayscale-dark` (suportado nativamente por `WallustSwww.sh`) e copiar (`cp -f`) em vez de criar symlink para `.wallpaper_current` |
-| **Warnings de DRM / risco de software rendering** (`Skipping card1, not a KMS device` + `evdi.0..3: refusing to guess among 2 renderD candidates`) | Notebook híbrido (Intel Iris Xe = KMS; NVIDIA MX350 = 3D sem KMS) + módulos virtuais `evdi` (DisplayLink) sem `AQ_DRM_DEVICES` definido antes do compositor | Versionar `~/.config/environment.d/90-hyprland-drm.conf` com `AQ_DRM_DEVICES=/dev/dri/by-path/pci-0000:00:02.0-card` *(em outro hardware, confira o PCI da GPU primária via `lspci` + `ls -la /dev/dri/by-path/`)* |
+| **Warnings de DRM no `hyprland.log` (GPU híbrida + EVDI)** (`Skipping card1, not a KMS device` + `evdi.0..3: refusing to guess`) | A NVIDIA MX350 (`card1`) não tem KMS (a Intel Iris Xe é selecionada automaticamente) e o módulo virtual `evdi` não possui render node próprio; o Aquamarine enumera todos os devices mesmo com filtro | **Inofensivo** (a Intel Iris Xe já assume aceleração de hardware automaticamente). **NUNCA** passe `/dev/dri/by-path/pci-0000:00:02.0-card` em `AQ_DRM_DEVICES` (o Aquamarine usa `:` como separador de lista e quebra com `CBackend::create() failed!` / loop de login no GDM). Se um dia precisar fixar a GPU, crie antes um symlink **sem `:`** via udev (ex.: `/dev/dri/intel-igpu`) |
 | **`swaync.service` e `hypridle.service` falhando no GDM / rodando no GNOME** + erro Vulkan (`VK_ERROR_INCOMPATIBLE_DRIVER`) no `swaync` | Unidades habilitadas em `/etc/systemd/user/graphical-session.target.wants/` sem restrição de desktop e sem `GSK_RENDERER=ngl` | Drop-ins versionados em `~/.config/systemd/user/{swaync,hypridle}.service.d/override.conf` (`ConditionEnvironment=XDG_CURRENT_DESKTOP=Hyprland` + `Environment=GSK_RENDERER=ngl` no `swaync`) e globais em `/etc/systemd/user/` para o greeter GDM; adicionar `"notifications": {}` em `widget-config` de `~/.config/swaync/config.json` |
 | **`apparmor="DENIED"` em `notify-send` → `swaync`** (`member="GetCapabilities"`) | Perfil `/etc/apparmor.d/notify-send` do Ubuntu 26.04 só libera `{GetServerInformation,Notify}` | Criar regra local `/etc/apparmor.d/local/notify-send` liberando `member=GetCapabilities` e recarregar com `sudo apparmor_parser -r /etc/apparmor.d/notify-send` |
 | **`sh: 1: nm-applet: not found`** no log `/tmp/hypr-lua-startup-nm-applet.log` | `startup.lua` chama `nm-applet`, mas `network-manager-applet` não foi instalado | Instalar `sudo apt install -y --no-install-recommends network-manager-applet` |
@@ -274,7 +274,7 @@ systemctl --user daemon-reload
 systemctl --user mask --now hyprpaper.service
 ```
 
-> **Nota sobre DisplayLink (EVDI):** o arquivo `~/.config/environment.d/90-hyprland-drm.conf` fixa o Aquamarine na GPU Intel Iris Xe (`pci-0000:00:02.0-card`). Caso venha a usar uma dock DisplayLink (`evdi`) no Hyprland, adicione o card correspondente separado por `:` (ex.: `AQ_DRM_DEVICES=/dev/dri/by-path/pci-0000:00:02.0-card:/dev/dri/by-path/platform-evdi.0-card`).
+> **Cuidado com `AQ_DRM_DEVICES` e caminhos `by-path`:** o backend Aquamarine interpreta `:` como delimitador de múltiplos devices em `AQ_DRM_DEVICES`. Passar um caminho contendo `:` (como `/dev/dri/by-path/pci-0000:00:02.0-card`) faz o parser quebrar o caminho em 3 partes inválidas, gerando `Found no gpus to use` / `CBackend::create() failed!` e loop de login no GDM. Deixe o Aquamarine autodetectar a Intel Iris Xe (ou, se realmente precisar forçar `AQ_DRM_DEVICES`, crie uma regra `udev` apontando para um symlink sem `:`, como `/dev/dri/intel-igpu`).
 
 ---
 
@@ -289,8 +289,6 @@ Para manter suas customizações do Hyprland sincronizadas no seu repositório `
     ├── .stow-local-ignore                     # ignora os scripts de instalação/sistema
     ├── .XCompose                              # correção de acentos / dead keys no Wayland
     ├── .config/
-    │   ├── environment.d/
-    │   │   └── 90-hyprland-drm.conf           # AQ_DRM_DEVICES (Intel Iris Xe)
     │   ├── hypr/
     │   │   ├── hyprlock.conf                  # tela de bloqueio OLED + JetBrainsMono
     │   │   ├── waybar/style/
@@ -319,8 +317,7 @@ Ao reconstruir em um novo Ubuntu 26.04 ou recuperar backup:
 1. Rode o instalador do `LinuxBeginnings/Ubuntu-Hyprland` (`-b 26.04`) usando seu `ubuntu-hyprland-preset.sh`.
 2. Crie os diretórios de estado/drop-in e aplique seus overrides com `--no-folding` (evita symlinks de diretório que o `systemd` ignora ou que poluem `~/dotfiles` com arquivos de runtime):
    ```bash
-   mkdir -p ~/.config/environment.d \
-            ~/.config/systemd/user/swaync.service.d \
+   mkdir -p ~/.config/systemd/user/swaync.service.d \
             ~/.config/systemd/user/hypridle.service.d \
             ~/.local/state/hypr
    cd ~/dotfiles && stow --no-folding hypr
@@ -332,7 +329,7 @@ Ao reconstruir em um novo Ubuntu 26.04 ou recuperar backup:
    systemctl --user daemon-reload
    systemctl --user mask --now hyprpaper.service
    ```
-4. No `~/.config/swaync/config.json`, confirme que `"widget-config"` contém `"notifications": {}` (evita warning `notifications: Config not found!`) e reinicie a sessão para carregar `AQ_DRM_DEVICES`.
+4. No `~/.config/swaync/config.json`, confirme que `"widget-config"` contém `"notifications": {}` (evita warning `notifications: Config not found!`).
 
 ---
 
