@@ -247,7 +247,7 @@ Para manter a mesma filosofia **OLED / prevenção de burn-in** documentada em [
    }
    ```
 3. **GTK + Ícones + Fonte:** execute `nwg-look` dentro do Hyprland e confirme `adw-gtk3-dark`, `Papirus-Dark` e `JetBrainsMono Nerd Font 11`.
-4. **Ghostty & VS Code / Cursor:** permanecem com `12-bit Rainbow` e `Hohen-End` sem nenhuma alteração.
+4. **Ghostty & VS Code / Cursor:** o Ghostty usa a paleta OLED com cores ANSI de alto contraste (`~/.config/themes/oled-dark/ghostty.conf`, desvinculado do `wallust.conf` tanto em `~/.config/ghostty/config` quanto em `~/.config/hypr/UserConfigs/ghostty.conf`) e o VS Code / Cursor permanecem com `Hohen-End`. Para evitar que o Wallust sobrescreva as cores ANSI de terminais abertos ao aplicar `base16-grayscale-dark`, mantenha `-s` (`--skip-sequences`) nas chamadas `wallust theme` de `WallustSwww.sh` e `ThemeChanger.sh` (ver §4.5).
 
 ### 4.5 Hardening e Prevenção de Erros no Ubuntu 26.04 (Pós-Instalação)
 
@@ -257,13 +257,14 @@ Após instalar via `Ubuntu-Hyprland` (`26.04`) + PPA `cppiber/hyprland` em hardw
 | :--- | :--- | :--- |
 | **Crash `SIGABRT` do `hyprpaper` em todo shutdown** (`Backend.cpp:357` / `Disconnected from pollfd`) | O pacote `.deb` ativa `hyprpaper.service` globalmente sem `hyprpaper.conf`, competindo com o `awww-daemon` usado pelo `Hyprland-Dots` | Mascarar no usuário (`systemctl --user mask --now hyprpaper.service`) e desabilitar globalmente (`sudo systemctl --global disable hyprpaper.service`) |
 | **Alerta crítico `Wallust failed` no SwayNC** (`Error: Not enough colors!` em `~/.cache/wallust/wallust-swww.log`) | `WallustSwww.sh` tenta extrair paleta de `oled-black.png` (`#000000` puro) | Versionar `~/.local/state/hypr/global_theme` com `base16-grayscale-dark` (suportado nativamente por `WallustSwww.sh`) e copiar (`cp -f`) em vez de criar symlink para `.wallpaper_current` |
+| **Perda das cores ANSI no Ghostty** (`zsh-syntax-highlighting`, statusline de CLIs como `agy`, `git`, `eza` ficando em tons de cinza) | `WallustSwww.sh` e `ThemeChanger.sh` chamavam `wallust theme -- "$global_theme"` **sem `-s` (`--skip-sequences`)**, injetando sequências OSC `4/10/11/12` em tons de cinza (`base16-grayscale-dark`) em todos os `/dev/pts/*` abertos (mesmo com `config-file` desvinculado do `wallust.conf`), e `~/.config/hypr/UserConfigs/ghostty.conf` ainda apontava para `wallust.conf` | Automatizado de forma idempotente em `user_startup.lua` (a cada login) e `hyprland-system-fixes.sh` (`[6/6]`): injeta `-s` (`theme -s --`) em `WallustSwww.sh` e `ThemeChanger.sh` e remove `~/.cache/wallust/sequences`; versiona `UserConfigs/ghostty.conf` via Stow apontando para `?~/.config/themes/oled-dark/ghostty.conf` (fundo `#000000` + 16 cores ANSI de alto contraste). Para terminais já afetados, resete com `printf '\033]104\033\\\033]110\033\\\033]111\033\\\033]112\033\\'` |
 | **Warnings de DRM no `hyprland.log` (GPU híbrida + EVDI)** (`Skipping card1, not a KMS device` + `evdi.0..3: refusing to guess`) | A NVIDIA MX350 (`card1`) não tem KMS (a Intel Iris Xe é selecionada automaticamente) e o módulo virtual `evdi` não possui render node próprio; o Aquamarine enumera todos os devices mesmo com filtro | **Inofensivo** (a Intel Iris Xe já assume aceleração de hardware automaticamente). **NUNCA** passe `/dev/dri/by-path/pci-0000:00:02.0-card` em `AQ_DRM_DEVICES` (o Aquamarine usa `:` como separador de lista e quebra com `CBackend::create() failed!` / loop de login no GDM). Se um dia precisar fixar a GPU, crie antes um symlink **sem `:`** via udev (ex.: `/dev/dri/intel-igpu`) |
 | **`swaync.service` e `hypridle.service` falhando no GDM / rodando no GNOME** + erro Vulkan (`VK_ERROR_INCOMPATIBLE_DRIVER`) no `swaync` | Unidades habilitadas em `/etc/systemd/user/graphical-session.target.wants/` sem restrição de desktop e sem `GSK_RENDERER=ngl` | Drop-ins versionados em `~/.config/systemd/user/{swaync,hypridle}.service.d/override.conf` (`ConditionEnvironment=XDG_CURRENT_DESKTOP=Hyprland` + `Environment=GSK_RENDERER=ngl` no `swaync`) e globais em `/etc/systemd/user/` para o greeter GDM; adicionar `"notifications": {}` em `widget-config` de `~/.config/swaync/config.json` |
 | **`apparmor="DENIED"` em `notify-send` → `swaync`** (`member="GetCapabilities"`) | Perfil `/etc/apparmor.d/notify-send` do Ubuntu 26.04 só libera `{GetServerInformation,Notify}` | Criar regra local `/etc/apparmor.d/local/notify-send` liberando `member=GetCapabilities` e recarregar com `sudo apparmor_parser -r /etc/apparmor.d/notify-send` |
 | **`sh: 1: nm-applet: not found`** no log `/tmp/hypr-lua-startup-nm-applet.log` | `startup.lua` chama `nm-applet`, mas `network-manager-applet` não foi instalado | Instalar `sudo apt install -y --no-install-recommends network-manager-applet` |
 | **Pop-ups repetidos do Apport (`update-notifier-crash`)** | Arquivos `.crash` acumulados em `/var/crash/` (conflito `dpkg` na primeira migração para o PPA + `SIGABRT`/`SIGSEGV` de encerramento de `start-hyprland`/`hyprlock`/`xdg-desktop-portal-hyprland`) | Limpar periodicamente com `sudo rm -f /var/crash/*.crash` após validar que o erro ocorreu apenas no shutdown/instalação |
 
-> **Automação das correções de sistema (`root`):** todas as etapas que exigem `sudo` (AppArmor, desabilitar `hyprpaper.service` globalmente, drop-ins globais para o GDM, `network-manager-applet` e limpeza de `/var/crash/`) estão automatizadas e idempotentes em **`~/dotfiles/hypr/hyprland-system-fixes.sh`**.
+> **Automação das correções de sistema (`root`):** todas as etapas de pós-instalação (AppArmor, desabilitar `hyprpaper.service` globalmente, drop-ins globais para o GDM, `network-manager-applet`, limpeza de `/var/crash/` e patch `-s` nos scripts `WallustSwww.sh`/`ThemeChanger.sh`) estão automatizadas e idempotentes em **`~/dotfiles/hypr/hyprland-system-fixes.sh`** (e o guard do Wallust também roda a cada boot em `user_startup.lua`).
 
 ```bash
 # Aplicar correções de sistema (root) de forma idempotente:
@@ -299,13 +300,14 @@ Para manter suas customizações do Hyprland sincronizadas no seu repositório `
     │   │   │   └── style/
     │   │   │       └── OLED-Monochrome.css
     │   │   └── UserConfigs/
+    │   │       ├── ghostty.conf               # config gerenciada do Ghostty (OLED + ANSI via oled-dark/ghostty.conf)
     │   │       ├── monitors.lua
     │   │       ├── user_decorations.lua
     │   │       ├── user_defaults.lua
     │   │       ├── user_env.lua
     │   │       ├── user_keybinds.lua
     │   │       ├── user_settings.lua
-    │   │       ├── user_startup.lua
+    │   │       ├── user_startup.lua           # wallpaper oled-black.png + guard Wallust -s (--skip-sequences)
     │   │       └── user_window_rules.lua
     │   ├── waybar-weather/
     │   │   ├── config.toml                    # open-meteo + geolocalização apenas estática
@@ -320,7 +322,7 @@ Para manter suas customizações do Hyprland sincronizadas no seu repositório `
     ├── Pictures/Wallpapers/
     │   └── oled-black.png
     ├── ubuntu-hyprland-preset.sh              # preset.sh para reinstalação limpa
-    └── hyprland-system-fixes.sh               # correções root (AppArmor, GDM, hyprpaper, /var/crash)
+    └── hyprland-system-fixes.sh               # correções pós-install (AppArmor, GDM, hyprpaper, /var/crash, Wallust -s)
 ```
 
 Ao reconstruir em um novo Ubuntu 26.04 ou recuperar backup:
