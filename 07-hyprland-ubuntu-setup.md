@@ -230,7 +230,7 @@ Para manter a mesma filosofia **OLED / prevenção de burn-in** documentada em [
 
 1. **Wallpaper preto absoluto (`#000000`) como padrão no desktop e no bloqueio (`hyprlock`):** versionado em `~/dotfiles/hypr/Pictures/Wallpapers/oled-black.png` (stowed para `~/Pictures/Wallpapers/oled-black.png`), aplicado automaticamente no boot via `user_startup.lua` (`awww img` + cópia para `.wallpaper_current`) e configurado em `~/.config/hypr/hyprlock.conf` com **`JetBrainsMono Nerd Font`** em toda a tela de bloqueio.
    * **Importante (Wallust + wallpaper `#000000`):** como `oled-black.png` não tem variedade de cores, o `WallustSwww.sh` falharia com `Error: Not enough colors!` e alerta crítico no SwayNC. Para evitar isso sem alterar scripts upstream, fixe o tema monocromático em `~/.local/state/hypr/global_theme` (`base16-grayscale-dark`, versionado via Stow).
-2. **Waybar / Quickshell e Bordas:** ajuste o CSS da Waybar (`~/.config/waybar/style.css`) ou preset do Quickshell para fundo `#000000` e borda discreta na janela ativa em `~/.config/hypr/UserConfigs/UserDecorations.conf`:
+2. **Waybar / Quickshell e Bordas:** utilize o estilo monocromático (`~/.config/hypr/waybar/style/OLED-Monochrome.css`) e o layout customizado **`TOP-OLED-Laptop`** (`~/.config/hypr/waybar/configs/TOP-OLED-Laptop`, ativado pelo symlink `~/.config/hypr/waybar/config`), com fundo `#000000`, memória RAM (`memory`) visível mesmo *collapsed* ao lado do consumo de rede (`network#speed`) via `group/sys_drawer` (expandindo `cpu`, `power-profiles-daemon` e `disk` no *hover*, sem `temperature`), módulo de clima (`custom/weather2`) via `WaybarWeatherToggle.sh` configurado exclusivamente para **Anápolis - Goiás, Brasil** (padrão) e **Curitiba - Paraná, Brasil** (ao clicar; botão direito alterna previsão `+3h`, sem geolocalização automática por IP), e borda discreta na janela ativa em `~/.config/hypr/UserConfigs/user_decorations.lua`:
    ```ini
    general {
      gaps_in = 4
@@ -291,8 +291,13 @@ Para manter suas customizações do Hyprland sincronizadas no seu repositório `
     ├── .config/
     │   ├── hypr/
     │   │   ├── hyprlock.conf                  # tela de bloqueio OLED + JetBrainsMono
-    │   │   ├── waybar/style/
-    │   │   │   └── OLED-Monochrome.css
+    │   │   ├── UserScripts/
+    │   │   │   └── WaybarWeatherToggle.sh     # alterna clima na Waybar: Anápolis-GO (default) ↔ Curitiba-PR
+    │   │   ├── waybar/
+    │   │   │   ├── configs/
+    │   │   │   │   └── TOP-OLED-Laptop        # layout top bar (RAM collapsed ao lado de rede, sem temperatura, clima toggle)
+    │   │   │   └── style/
+    │   │   │       └── OLED-Monochrome.css
     │   │   └── UserConfigs/
     │   │       ├── monitors.lua
     │   │       ├── user_decorations.lua
@@ -302,6 +307,11 @@ Para manter suas customizações do Hyprland sincronizadas no seu repositório `
     │   │       ├── user_settings.lua
     │   │       ├── user_startup.lua
     │   │       └── user_window_rules.lua
+    │   ├── waybar-weather/
+    │   │   ├── config.toml                    # open-meteo + geolocalização apenas estática
+    │   │   ├── geolocation                    # fallback padrão: Anápolis - GO
+    │   │   ├── anapolis.geo                   # Anápolis - Goiás, Brasil
+    │   │   └── curitiba.geo                   # Curitiba - Paraná, Brasil
     │   └── systemd/user/
     │       ├── hypridle.service.d/override.conf
     │       └── swaync.service.d/override.conf
@@ -321,6 +331,8 @@ Ao reconstruir em um novo Ubuntu 26.04 ou recuperar backup:
             ~/.config/systemd/user/hypridle.service.d \
             ~/.local/state/hypr
    cd ~/dotfiles && stow --no-folding hypr
+   ln -sf ~/.config/hypr/waybar/configs/TOP-OLED-Laptop ~/.config/hypr/waybar/config
+   ln -sf ~/.config/hypr/waybar/style/OLED-Monochrome.css ~/.config/hypr/waybar/style.css
    ```
    *(Faça backup dos arquivos padrão em `~/.config/hypr/UserConfigs/` antes, se houver conflito de symlink.)*
 3. Aplique as correções de sistema e de sessão:
